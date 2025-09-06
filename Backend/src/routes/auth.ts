@@ -11,9 +11,10 @@ const jwtSecret = process.env.JWT_SECRET!;
 
 authRouter.post("/login", async (req: Request, res: Response) => {
   const { email } = req.body;
+  const userId = uuidv4();
   if (!email) return res.send("Email is required");
   try {
-    const token = jwt.sign({ email: email }, jwtSecret);
+    const token = jwt.sign({ userId:userId, email: email }, jwtSecret);
     if (process.env.NODE_ENV == "production") {
       await nodemailerSender(email, token);
     } else {
@@ -40,8 +41,9 @@ authRouter.get("/verify", async (req: Request, res: Response) => {
         maxAge: 15 * 60 * 1000, // 15 minutes
       });
 
-      const userId = uuidv4();
+      
       const userEmail = (verify as jwt.JwtPayload).email;
+      const userId = (verify as jwt.JwtPayload).userId;
 
       await addToRedisStream(
         "exness:createUser",
