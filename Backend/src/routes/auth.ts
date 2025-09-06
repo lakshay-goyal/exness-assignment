@@ -28,7 +28,7 @@ authRouter.post("/login", async (req: Request, res: Response) => {
 authRouter.get("/verify", async (req: Request, res: Response) => {
   const token = req.query;
   const realToken = typeof token.token === "string" ? token.token : "";
-  const startTime = Date.now();
+  // const startTime = Date.now();
 
   try {
     const verify = jwt.verify(realToken, jwtSecret);
@@ -50,27 +50,35 @@ authRouter.get("/verify", async (req: Request, res: Response) => {
         redisClient
       );
 
-
-    //   try {
-
-    //     // await readRedisStream(
-    //     //   "exness:createUserReceive",
-    //     //   "createUserReceiveGroup",
-    //     //   "createUserConsumer",
-    //     //   redisClient,
-    //     //   createUserAcknowledgement,
-    //     // );
-
-    //     // res.json({
-    //     //     message: "Order placed",
-    //     //     time: Date.now() - startTime
-    //     // })
-    // } catch(e) {
-    //     res.status(411).json({
-    //         message: "Trade not placed"
-    //     });
-    // }
-
+      try {
+        await readRedisStream(
+          "exness:createUserReceive",
+          "createUserReceiveGroup",
+          "createUserConsumer",
+          redisClient,
+          (payload: any) => {
+            const jsonString = Object.values(payload).join("");
+            const result = JSON.parse(jsonString);
+            console.log(result.message, userId)
+            if (result.message === userId) {
+              return res.json({
+                status: "success",
+                message: "Successfully Verified ✅",
+              });
+            } else {
+              console.log(result.message, userId)
+              return res.json({
+                status: "exists",
+                message: "User already existed ❌",
+              });
+            }
+          }
+        );
+      } catch (e) {
+        res.status(411).json({
+          message: "Trade not placed",
+        });
+      }
 
       return res.send("Successfully Verified ✅");
     }
@@ -80,6 +88,5 @@ authRouter.get("/verify", async (req: Request, res: Response) => {
     return res.status(401).send("Token expired or invalid ❌");
   }
 });
-
 
 export default authRouter;

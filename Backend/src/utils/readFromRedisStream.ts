@@ -14,6 +14,12 @@ export async function readRedisStream(
       }
       console.log(`Consumer group '${GROUP_NAME}' already exists`);
     }
+
+    // return new Promise(async (resolve, reject) => {
+      // ⏳ Timeout handler
+      // const timer = setTimeout(() => {
+      //   resolve({ status: "timeout", message: "Process timed out ⏳" });
+      // }, 10000);
   
     while (1) {
       const response = await client.xReadGroup(
@@ -40,17 +46,19 @@ export async function readRedisStream(
   
         callbackFunction(payload);
   
-        // Push to callback queue
-        await client.xAdd("callback-queue", "*",
-          ...Object.entries({
-            id: payload.userId, // Assuming userId will be a property in the reconstructed payload
-            email: payload.userEmail, // Assuming userEmail will be a property in the reconstructed payload
-          }).flat()
-        );
+        // // Push to callback queue
+        // await client.xAdd("callback-queue", "*",
+        //   ...Object.entries({
+        //     id: payload.userId, // Assuming userId will be a property in the reconstructed payload
+        //     email: payload.userEmail, // Assuming userEmail will be a property in the reconstructed payload
+        //   }).flat()
+        // );
   
         // Acknowledge
         await client.xAck(STREAM_KEY, GROUP_NAME, id);
         console.log(`Acknowledged ${id}`);
-      }
-    }
-  }
+
+        // clearTimeout(timer); // stop timeout
+    }}}
+  // )
+  // }

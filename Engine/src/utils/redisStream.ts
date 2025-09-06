@@ -40,13 +40,13 @@ export async function readRedisStream(
 
       callbackFunction(payload);
 
-      // Push to callback queue
-      await client.xAdd("callback-queue", "*",
-        ...Object.entries({
-          id: payload.userId, // Assuming userId will be a property in the reconstructed payload
-          email: payload.userEmail, // Assuming userEmail will be a property in the reconstructed payload
-        }).flat()
-      );
+      // // Push to callback queue
+      // await client.xAdd("callback-queue", "*",
+      //   ...Object.entries({
+      //     id: payload.userId, // Assuming userId will be a property in the reconstructed payload
+      //     email: payload.userEmail, // Assuming userEmail will be a property in the reconstructed payload
+      //   }).flat()
+      // );
 
       // Acknowledge
       await client.xAck(STREAM_KEY, GROUP_NAME, id);
@@ -82,7 +82,7 @@ export async function addToRedisStream(
       "*",      // Let Redis assign an ID automatically
       JSON.stringify(data)
     );
-    console.log(`${messageId}, ${redisName}, ${JSON.stringify(data)}`);
+    // console.log(`${messageId}, ${redisName}, ${JSON.stringify(data)}`);
     return messageId;
   } catch (e) {
     console.error("Error adding to Redis stream:", e);

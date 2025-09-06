@@ -13,13 +13,22 @@ export async function createUserFunction(payload: any) {
       balance: 5000000,
     });
     console.log(users);
-    await addToRedisStream(
+    const reult = await addToRedisStream(
       "exness:createUserReceive",
       "createUserReceiveGroup",
       { message: result.userId },
       redisClient
     );
-  } else {
+    console.log(result, "maybe");
+    
+} else {
+    await addToRedisStream(
+        "exness:createUserReceive",
+        "createUserReceiveGroup",
+        { message: users[0]?.userId },
+        redisClient
+    );
+    console.log(result, "maybe");
     console.log("User Already Exist");
   }
 }
