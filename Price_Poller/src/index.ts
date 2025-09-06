@@ -1,5 +1,7 @@
 import WebSocket from "ws";
 import { createClient } from "redis";
+import { addToRedisStream } from "./utils/redisStream.js";
+import redisClient from "./connect/redisClient.js";
 
 const client = await createClient({ url: "redis://localhost:6379" })
   .on("error", (err) => console.log("Redis Client Error", err))
@@ -46,17 +48,13 @@ ws.on("open", function open() {
 });
 
 setInterval(async () => {
-  try {
-    await client.xGroupCreate('exness:prices', JSON.stringify(price_updates), '$', { MKSTREAM: true });
-    console.log(`Group ${JSON.stringify(price_updates)}`);
-  } catch (e) {
-    if (e instanceof Error) {
-      if (!e.message.includes('BUSYGROUP')) {
-        console.error(`Error creating group ${price_updates}:`, e.message);
-      }
-    } else {
-      console.error(`Unknown error creating group ${price_updates}:`, e);
-    }
-  }
+  console.log(JSON.stringify(price_updates));
   
-}, 100);
+  await addToRedisStream  (
+      "exness:pricePoller",
+      "pricePollerGroup",
+      { message: JSON.stringify(price_updates) },
+      redisClient
+    );
+  
+}, 1000);

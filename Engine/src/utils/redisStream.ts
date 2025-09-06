@@ -22,8 +22,11 @@ export async function readRedisStream(
       { key: STREAM_KEY, id: ">" },
       { COUNT: 1, BLOCK: 0 }
     );
+    
+    // console.log(response);
 
     if (!response) continue;
+    
 
     const { messages } = response[0];
     // console.log("Received message:", JSON.stringify(messages));

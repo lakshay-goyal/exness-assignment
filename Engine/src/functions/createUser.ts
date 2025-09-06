@@ -13,7 +13,7 @@ export async function createUserFunction(payload: any) {
       balance: 5000000,
     });
     console.log(users);
-    const reult = await addToRedisStream(
+    await addToRedisStream(
       "exness:createUserReceive",
       "createUserReceiveGroup",
       { message: result.userId },
