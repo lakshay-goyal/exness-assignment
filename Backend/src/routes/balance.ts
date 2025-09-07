@@ -3,13 +3,14 @@ import jwt from "jsonwebtoken";
 import { addToRedisStream } from "../utils/addToRedisStream.js";
 import redisClient from "../connect/redisClient.js";
 import { readRedisStream } from "../utils/readFromRedisStream.js";
+import { authMiddleware } from "../middleware/auth.js";
 
 const balanceRouter = express.Router();
 const jwtSecret = process.env.JWT_SECRET!;
 
-balanceRouter.get("/", (req: Request, res: Response) => {});
+balanceRouter.get("/", authMiddleware, (req: Request, res: Response) => {});
 
-balanceRouter.get("/usd", async (req: Request, res: Response) => {
+balanceRouter.get("/usd", authMiddleware, async (req: Request, res: Response) => {
   const token = req.cookies.token;
   if (!token) {
     res.send("No token found");
