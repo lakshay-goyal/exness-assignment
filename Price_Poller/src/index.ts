@@ -12,6 +12,8 @@ const ws = new WebSocket("wss://ws.backpack.exchange/");
 type PriceUpdate = {
   asset: string;
   price: number;
+  bidValue:number;
+  askValue:number;
   decimal: number;
 };
 
@@ -30,15 +32,19 @@ ws.on("open", function open() {
     try {
       const parsed = JSON.parse(data);
       if (parsed && parsed.data && parsed.data.s && parsed.data.p) {
+        const decimal = 4;
         const asset = parsed.data.s.toString();
-        const price = Number(parsed.data.p);
-        const decimal = Number(parsed.data.p);
+        const price =    Math.floor((Number(parsed.data.p)) * (10**decimal));
+        const bidValue = Math.floor((price - (price * 0.005)) * (10**decimal));
+        const askValue = Math.floor((price + (price * 0.005)) * (10**decimal));
         const idx = price_updates.findIndex((u) => u.asset === asset);
         if (idx !== -1 && price_updates[idx]) {
           price_updates[idx].price = price;
+          price_updates[idx].bidValue = bidValue;
+          price_updates[idx].askValue = askValue;
           price_updates[idx].decimal = decimal;
         } else {
-          price_updates.push({ asset, price, decimal });
+          price_updates.push({ asset, price,bidValue, askValue, decimal });
         }
       }
     } catch (err) {
@@ -57,4 +63,4 @@ setInterval(async () => {
       redisClient
     );
   
-}, 1000);
+}, 100);
